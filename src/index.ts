@@ -96,8 +96,15 @@ function toRow(reading: any, patientId: string, source: 'history' | 'logbook'): 
 
 function formatTimestamp(libre: string): string {
   // LibreLink format: "6/27/2026 6:36:07 PM" → "2026-06-27 18:36:07"
-  const date = new Date(libre);
-  return date.toISOString().slice(0, 19).replace('T', ' ');
+  // Parse manually to avoid timezone-dependent behavior
+  const [datePart, timePart, ampm] = libre.split(' ');
+  const [month, day, year] = datePart!.split('/');
+  let [hours, minutes, seconds] = timePart!.split(':').map(Number);
+
+  if (ampm?.toUpperCase() === 'PM' && hours !== 12) hours! += 12;
+  if (ampm?.toUpperCase() === 'AM' && hours === 12) hours = 0;
+
+  return `${year}-${month!.padStart(2, '0')}-${day!.padStart(2, '0')} ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
 // Initial poll on startup
